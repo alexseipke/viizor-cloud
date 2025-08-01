@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viizor - Cloud</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Potree Dependencies -->
+    <link rel="stylesheet" type="text/css" href="/potree/build/potree/potree.css">
+    <link rel="stylesheet" type="text/css" href="/potree/libs/jquery-ui/jquery-ui.min.css">
+    <link rel="stylesheet" type="text/css" href="/potree/libs/openlayers3/ol.css">
+    <link rel="stylesheet" type="text/css" href="/potree/libs/spectrum/spectrum.css">
+    <link rel="stylesheet" type="text/css" href="/potree/libs/jstree/themes/mixed/style.css">
+
+    <!-- Viizor Custom CSS -->
+    <link rel="stylesheet" type="text/css" href="css/main.css">
+
+    <!-- External Scripts -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-text">
+            <h1 style="font-family: 'Inter', sans-serif; font-size: 36px; font-weight: 800; letter-spacing: -0.025em; background: linear-gradient(135deg, #60A5FA 0%, #A78BFA 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0; display: inline-block;">
+                Viizor Cloud
+            </h1>
+            <span style="font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 400; color: #64748B; margin-left: 16px;">
+                Powered by simplicity
+            </span>
+        </div>
+
+        <div style="display: flex; gap: 12px; justify-content: flex-start; padding-right: 180px;">
+            <div class="gtranslate_wrapper"></div>
+            <button class="btn btn-primary" onclick="uploadCloud()">
+                ☁️ Subir Nube de Puntos .laz
+            </button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Left Panel - Tools -->
+        <div class="left-panel">
+            <div class="panel-section">
+                <!-- Analyze and Vectorize Card -->
+                <div class="tool-card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="header-content">
+                            <div class="header-icon"><i data-lucide="activity"></i></div>
+                            <div>
+                                <h4 class="card-title" style="font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, #60A5FA 0%, #A78BFA 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0;">
+                                    Analizar y Vectorizar
+                                </h4>
+                            </div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="tool-item" data-tool="distance" onclick="activateTool('distance')">
+                            <i data-lucide="ruler" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Distancia</span>
+                            <span class="tool-shortcut">Ctrl+D</span>
+                        </div>
+                        <div class="tool-item" data-tool="area" onclick="activateTool('area')">
+                            <i data-lucide="square" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Área y Perímetro</span>
+                            <span class="tool-shortcut">Ctrl+U</span>
+                        </div>
+                        <div class="tool-item" data-tool="height" onclick="activateTool('height')">
+                            <i data-lucide="trending-up" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Altura</span>
+                            <span class="tool-shortcut">Ctrl+H</span>
+                        </div>
+                        <div class="tool-item" data-tool="angle" onclick="activateTool('angle')">
+                            <i data-lucide="triangle" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Ángulo</span>
+                            <span class="tool-shortcut">Ctrl+A</span>
+                        </div>
+                        <div class="tool-item" data-tool="profile" onclick="activateTool('profile')">
+                            <i data-lucide="activity" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Perfil</span>
+                            <span class="tool-shortcut">Ctrl+P</span>
+                        </div>
+                        <div class="tool-item" data-tool="point" onclick="activateTool('point')">
+                            <i data-lucide="map-pin" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Punto</span>
+                            <span class="tool-shortcut">Ctrl+.</span>
+                        </div>
+                        <div class="tool-item" data-tool="annotation" onclick="activateTool('annotation')">
+                            <i data-lucide="message-square" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Anotación</span>
+                            <span class="tool-shortcut">Ctrl+T</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Collaborate Card -->
+                <div class="tool-card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="header-content">
+                            <div class="header-icon"><i data-lucide="users"></i></div>
+                            <div>
+                                <h4 class="card-title" style="font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, #60A5FA 0%, #A78BFA 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0;">
+                                    Colaborar
+                                </h4>
+                            </div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="tool-item" onclick="shareView()">
+                            <i data-lucide="share-2" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Compartir Vista</span>
+                            <span class="tool-shortcut">Ctrl+S</span>
+                        </div>
+                        <div class="tool-item" onclick="addComment()">
+                            <i data-lucide="message-circle" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Añadir Comentarios</span>
+                            <span class="tool-shortcut">Ctrl+/</span>
+                        </div>
+                        <div class="tool-item" onclick="startMeeting()">
+                            <i data-lucide="video" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Reunión en Vivo</span>
+                            <span class="tool-shortcut">Ctrl+M</span>
+                        </div>
+                        <div class="tool-item" onclick="exportTeam()">
+                            <i data-lucide="send" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Enviar al Equipo</span>
+                            <span class="tool-shortcut">Ctrl+E</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export Card -->
+                <div class="tool-card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="header-content">
+                            <div class="header-icon"><i data-lucide="download"></i></div>
+                            <div>
+                                <h4 class="card-title" style="font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, #60A5FA 0%, #A78BFA 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0;">
+                                    Salida
+                                </h4>
+                            </div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="tool-item" onclick="exportAll()" style="background: rgba(96, 165, 250, 0.05);">
+                            <i data-lucide="package" style="width: 18px; height: 18px; margin-right: 8px; color: #60A5FA;"></i>
+                            <span class="tool-name" style="color: #60A5FA;">Exportar Todo</span>
+                            <span class="tool-shortcut">Ctrl+E</span>
+                        </div>
+
+                        <!-- Export Categories -->
+                        <div class="tool-item" onclick="toggleExportCategory('measurements')">
+                            <i data-lucide="ruler" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Mediciones</span>
+                            <span class="category-count" id="measurementsCount">0</span>
+                            <div class="category-arrow" id="measurementsArrow">▶</div>
+                        </div>
+                        <div class="export-category-content" id="measurementsContent">
+                            <div id="measurementsList">Sin mediciones</div>
+                        </div>
+
+                        <div class="tool-item" onclick="toggleExportCategory('profiles')">
+                            <i data-lucide="activity" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Perfiles</span>
+                            <span class="category-count" id="profilesCount">0</span>
+                            <div class="category-arrow" id="profilesArrow">▶</div>
+                        </div>
+                        <div class="export-category-content" id="profilesContent">
+                            <div id="profilesList">Sin perfiles</div>
+                        </div>
+
+                        <div class="tool-item" onclick="toggleExportCategory('annotations')">
+                            <i data-lucide="map-pin" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Anotaciones</span>
+                            <span class="category-count" id="annotationsCount">0</span>
+                            <div class="category-arrow" id="annotationsArrow">▶</div>
+                        </div>
+                        <div class="export-category-content" id="annotationsContent">
+                            <div id="annotationsList">Sin anotaciones</div>
+                        </div>
+
+                        <div class="tool-item" onclick="toggleExportCategory('volumes')">
+                            <i data-lucide="message-square" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Volúmenes</span>
+                            <span class="category-count" id="volumesCount">0</span>
+                            <div class="category-arrow" id="volumesArrow">▶</div>
+                        </div>
+                        <div class="export-category-content" id="volumesContent">
+                            <div id="volumesList">Sin volúmenes</div>
+                        </div>
+
+                        <div class="tool-item" onclick="toggleExportCategory('classifications')">
+                            <i data-lucide="filter" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i>
+                            <span class="tool-name">Clasificaciones</span>
+                            <span class="category-count" id="classificationsCount">0</span>
+                            <div class="category-arrow" id="classificationsArrow">▶</div>
+                        </div>
+                        <div class="export-category-content" id="classificationsContent">
+                            <div id="classificationsList">Sin filtros activos</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Panel - 3D Viewer -->
+        <div class="viewer-area">
+            <div class="viewer-overlay">
+                <span class="status-dot"></span>
+                <span id="viewerStatus">Verificando demo...</span>
+            </div>
+
+            <div class="upload-zone" id="uploadArea">
+                <h2>Viizor - Cloud</h2>
+                <p>Cargando nube demo...</p>
+            </div>
+
+            <div id="potree_render_area" class="hidden"></div>
+            <div id="potree_sidebar_container"></div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="right-panel">
+            <div class="panel-section">
+                <div class="tool-card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="header-content">
+                            <div class="header-icon"><i data-lucide="trending-up"></i></div>
+                            <div><h4 class="card-title">Perfil</h4></div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="card-content">
+                        <div style="margin-bottom: 14px;">
+                            <label class="slider-label">Ancho del Perfil</label>
+                            <input type="range" class="professional-slider" min="0.1" max="1.0" step="0.01" value="0.5" id="profileWidthSliderRight" oninput="updateProfileWidth(this.value)">
+                            <div class="slider-value" id="profileWidthValueRight">0.50 m</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tool-card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="header-content">
+                            <div class="header-icon"><i data-lucide="target"></i></div>
+                            <div><h4 class="card-title">Clases de Puntos</h4></div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="class-item">
+                            <input type="checkbox" checked>
+                            <span style="background: #ffffff;"></span>
+                            show/hide all
+                        </div>
+                        <div class="class-item">
+                            <input type="checkbox" checked>
+                            <span style="background: #808080;"></span>
+                            never classified
+                        </div>
+                        <div class="class-item">
+                            <input type="checkbox" checked>
+                            <span style="background: #a0a0a0;"></span>
+                            unclassified
+                        </div>
+                        <div class="class-item">
+                            <input type="checkbox" checked>
+                            <span style="background: #8B5A2B;"></span>
+                            ground
+                        </div>
+                        <div class="class-item">
+                            <input type="checkbox" checked>
+                            <span style="background: #90EE90;"></span>
+                            low vegetation
+                        </div>
+                        <div class="class-item">
+                            <input type="checkbox" checked>
+                            <span style="background: #228B22;"></span>
+                            medium vegetation
+                        </div>
+                        <div class="class-item">
+                            <input type="checkbox" checked>
+                            <span style="background: #006400;"></span>
+                            high vegetation
+                        </div>
+                        <div class="class-item">
+                            <input type="checkbox" checked>
+                            <span style="background: #DC143C;"></span>
+                            building
+                        </div>
+                        <div class="class-item">
+                            <input type="checkbox">
+                            <span style="background: #FF69B4;"></span>
+                            low point(noise)
+                        </div>
+                        <div class="class-item">
+                            <input type="checkbox" checked>
+                            <span style="background: #FFD700;"></span>
+                            key-point
+                        </div>
+                        <div class="class-item">
+                            <input type="checkbox" checked>
+                            <span style="background: #4169E1;"></span>
+                            water
+                        </div>
+                        <div class="class-item">
+                            <input type="checkbox">
+                            <span style="background: #FF8C00;"></span>
+                            overlap
+                        </div>
+                        <div class="class-item">
+                            <input type="checkbox" checked>
+                            <span style="background: #C0C0C0;"></span>
+                            default
+                        </div>
+                        <div class="class-item" style="margin-top: 12px;">
+                            <button style="background: #374151; color: #e5e7eb; border: 1px solid #4b5563; padding: 6px 12px; border-radius: 4px; font-size: 11px; cursor: pointer;">
+                                invert
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="fileUpload" accept=".las,.laz" style="display: none;" onchange="handleFileUpload(event)">
+
+    <!-- Profile 2D Panel -->
+    <div id="profilePanel" class="profile-panel">
+        <div class="profile-header" id="profileHeader">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 24px; height: 24px; background: rgba(255,255,255,0.2); border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+                    <i data-lucide="trending-up"></i>
+                </div>
+                <div>
+                    <div style="font-weight: 600; font-size: 14px;">Perfil 2D</div>
+                    <div style="font-size: 11px; opacity: 0.8;" id="profileName">Profile_1</div>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button onclick="exportProfile()" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 6px 12px; border-radius: 4px; font-size: 11px; cursor: pointer;">
+                    📊 Export
+                </button>
+                <button onclick="closeProfilePanel()" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 6px 8px; border-radius: 4px; font-size: 12px; cursor: pointer;">
+                    ✕
+                </button>
+            </div>
+        </div>
+        <div class="profile-content">
+            <div class="profile-controls">
+                <div class="width-control">
+                    <label>Ancho del Perfil</label>
+                    <input type="range" id="profileWidthSlider" class="width-slider" min="0.1" max="1.0" step="0.01" value="0.5">
+                    <div class="width-value" id="profileWidthValue">0.50 m</div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label>Controles de Vista</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+                        <button onclick="rotateProfileCW()" style="padding: 8px; border: 1px solid #d1d5db; background: #2a2a2a; border-radius: 4px; font-size: 11px; cursor: pointer;">
+                            ↻ CW
+                        </button>
+                        <button onclick="rotateProfileCCW()" style="padding: 8px; border: 1px solid #d1d5db; background: #2a2a2a; border-radius: 4px; font-size: 11px; cursor: pointer;">
+                            ↺ CCW
+                        </button>
+                        <button onclick="moveProfileForward()" style="padding: 8px; border: 1px solid #d1d5db; background: #2a2a2a; border-radius: 4px; font-size: 11px; cursor: pointer;">
+                            ↑ Forward
+                        </button>
+                        <button onclick="moveProfileBackward()" style="padding: 8px; border: 1px solid #d1d5db; background: #2a2a2a; border-radius: 4px; font-size: 11px; cursor: pointer;">
+                            ↓ Backward
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label>Información</label>
+                    <div style="font-size: 11px; color: #64748b; margin-top: 8px;">
+                        <div id="profilePointCount">Puntos: 0</div>
+                        <div id="profileLength">Longitud: 0 m</div>
+                    </div>
+                </div>
+            </div>
+            <div class="profile-viewer" id="profileViewer">
+                <!-- Profile Window will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Potree Scripts -->
+    <script src="/potree/libs/jquery/jquery-3.1.1.min.js"></script>
+    <script src="/potree/libs/spectrum/spectrum.js"></script>
+    <script src="/potree/libs/jquery-ui/jquery-ui.min.js"></script>
+    <script src="/potree/libs/other/BinaryHeap.js"></script>
+    <script src="/potree/libs/tween/tween.min.js"></script>
+    <script src="/potree/libs/d3/d3.js"></script>
+    <script src="/potree/libs/proj4/proj4.js"></script>
+    <script src="/potree/libs/openlayers3/ol.js"></script>
+    <script src="/potree/libs/i18next/i18next.js"></script>
+    <script src="/potree/libs/jstree/jstree.js"></script>
+    <script src="/potree/build/potree/potree.js"></script>
+    <script src="/potree/libs/plasio/js/laslaz.js"></script>
+
+    <!-- Main Application Script -->
+    <script src="js/main.js"></script>
+
+    <!-- Export Functions -->
+    <script>
+        // Export Category Functions
+        function toggleExportCategory(category) {
+            const content = document.getElementById(category + "Content");
+            const arrow = document.getElementById(category + "Arrow");
+
+            if (content.style.display === "none" || !content.style.display) {
+                content.style.display = "block";
+                arrow.textContent = "▼";
+            } else {
+                content.style.display = "none";
+                arrow.textContent = "▶";
+            }
+        }
+
+        function exportAll() {
+            alert("📦 Exportando paquete completo con todos los elementos");
+        }
+
+        function updateAllExportCategories() {
+            if (!viewer || !viewer.scene) return;
+
+            // Update measurements
+            const measurements = viewer.scene.measurements || [];
+            updateCategoryCount("measurements", measurements.length);
+            if (measurements.length > 0) {
+                updateMeasurementsList();
+            }
+
+            // Update profiles
+            const profiles = viewer.scene.profiles || [];
+            updateCategoryCount("profiles", profiles.length);
+            if (profiles.length > 0) {
+                updateProfilesList();
+            }
+
+            // Update other categories
+            updateCategoryCount("annotations", viewer.scene.annotations?.length || 0);
+            updateCategoryCount("volumes", viewer.scene.volumes?.length || 0);
+            updateCategoryCount("classifications", 0);
+        }
+
+        function updateCategoryCount(category, count) {
+            const countElement = document.getElementById(category + "Count");
+            if (countElement) {
+                countElement.textContent = count;
+            }
+        }
+
+        // Initialize updates every 2 seconds
+        setInterval(updateAllExportCategories, 2000);
+    </script>
+
+    <!-- Google Translate Widget -->
+    <script>
+        window.gtranslateSettings = {
+            "default_language": "es",
+            "native_language_names": true,
+            "detect_browser_language": true,
+            "languages": ["es", "fr", "en", "it", "de", "pt"],
+            "wrapper_selector": ".gtranslate_wrapper",
+            "switcher_horizontal_position": "right",
+            "switcher_vertical_position": "top",
+            "float_switcher_open_direction": "bottom",
+            "flag_style": "3d"
+        };
+    </script>
+    <script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules/
+.env
+*.log
+*.backup-*
+data/uploads/
+data/converted/
+logs/

@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viizor - Cloud</title>
+
+    <!-- Potree Dependencies -->
+    <link rel="stylesheet" type="text/css" href="/potree/build/potree/potree.css">
+    <link rel="stylesheet" type="text/css" href="/potree/libs/jquery-ui/jquery-ui.min.css">
+    <link rel="stylesheet" type="text/css" href="/potree/libs/openlayers3/ol.css">
+    <link rel="stylesheet" type="text/css" href="/potree/libs/spectrum/spectrum.css">
+    <link rel="stylesheet" type="text/css" href="/potree/libs/jstree/themes/mixed/style.css">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: rgba(139, 92, 246, 0.15);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2a2a2a;
+            border-bottom: 1px solid #e2e8f0;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 1000;
+            position: relative;
+        }
+
+        .logo-text h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e293b;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text p {
+            margin: 4px 0 0 0;
+            font-size: 14px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.6);
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            height: calc(100vh - 60px);
+            gap: 0;
+        }
+
+        .left-panel {
+            background: #2a2a2a;
+            border-right: 1px solid #e2e8f0;
+            overflow-y: auto;
+        }
+
+        .panel-section {
+            padding: 20px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .panel-title {
+            color: #e5e7eb;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tool-card {
+            background: #2a2a2a;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .tool-card:hover {
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15);
+            border-color: #555;
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .card-header:hover {
+            background: rgba(139, 92, 246, 0.15);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .header-icon {
+            width: 36px;
+            height: 36px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #475569;
+        }
+
+        .card-title {
+            color: #ffffff;
+            margin: 0;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .card-subtitle {
+            color: #e2e8f0;
+            margin: 0;
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.4;
+        }
+
+        .expand-icon {
+            transition: transform 0.2s ease;
+            color: #64748b;
+        }
+
+        .expand-icon.expanded {
+            transform: rotate(180deg);
+        }
+
+        .card-content {
+            border-top: 1px solid #f1f5f9;
+            padding: 0;
+            display: none;
+        }
+
+        .card-content.expanded {
+            display: block;
+        }
+
+        .tool-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            border-bottom: 1px solid #f8fafc;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .tool-item:last-child {
+            border-bottom: none;
+        }
+
+        .tool-item:hover {
+            background: rgba(139, 92, 246, 0.15);
+        }
+
+        .tool-item.active {
+            background: rgba(139, 92, 246, 0.25) !important;
+            transition: all 0.2s ease;
+        }
+
+        .tool-item i[data-lucide] {
+            flex-shrink: 0;
+            opacity: 0.8;
+            transition: opacity 0.2s ease;
+        }
+
+        .tool-item:hover i[data-lucide] {
+            opacity: 1;
+        }
+
+        .tool-name {
+            color: #e5e7eb;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .tool-shortcut {
+            font-size: 11px;
+            color: #9ca3af;
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+
+        .viewer-area {
+            position: relative;
+            background: #1a1a1a;
+        }
+
+        #potree_render_area {
+            width: 100%;
+            height: 100%;
+        }
+
+        .viewer-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(30, 41, 59, 0.95);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #e5e7eb;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 100;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .upload-zone {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #64748b;
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 40px;
+            background: rgba(255,255,255,0.9);
+        }
+
+        .demo-button {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .analysis-item {
+            background: #2a2a2a;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .analysis-type {
+            font-size: 12px;
+            font-weight: 500;
+            color: #3b82f6;
+            text-transform: uppercase;
+        }
+
+        /* OCULTAR COMPLETAMENTE SIDEBAR DE POTREE */
+        #potree_sidebar_container,
+        .potree_sidebar_container,
+        .potree-sidebar,
+        div[id*="sidebar"],
+        div[class*="sidebar"],
+        .potree_menu_toggle,
+        #potree_menu_toggle,
+        div[class*="menu_toggle"],
+        div[id*="menu_toggle"],
+        .hamburger-menu,
+        .menu-toggle,
+        .panel,
+        .panel-body,
+        .panel-header {
+            display: none !important;
+            visibility: hidden !important;
+        }
+
+        .measurements-list {
+            margin-top: 10px;
+        }
+
+        .measurement-item {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.03) 0%, rgba(139, 92, 246, 0.03) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .measurement-item:hover {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.06) 0%, rgba(139, 92, 246, 0.06) 100%);
+            border-color: rgba(59, 130, 246, 0.25);
+        }
+
+        .measurement-value {
+            font-weight: 600;
+            color: #059669;
+        }
+
+        /* Profile 2D Panel */
+        .profile-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 300px;
+            background: #2a2a2a;
+            border-top: 2px solid #3B82F6;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+            z-index: 500;
+            display: none;
+            flex-direction: column;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #60A5FA 0%, #A78BFA 100%);
+            color: white;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            cursor: ns-resize;
+        }
+
+        .profile-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .profile-controls {
+            width: 250px;
+            background: rgba(139, 92, 246, 0.15);
+            border-right: 1px solid #e2e8f0;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .profile-viewer {
+            flex: 1;
+            position: relative;
+            background: #000;
+        }
+
+        .width-control {
+            margin-bottom: 20px;
+        }
+
+        .width-control label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #e5e7eb;
+            margin-bottom: 8px;
+        }
+
+        .width-slider {
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .width-value {
+            font-size: 11px;
+            color: #64748b;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-text">
+            <h1 style="font-family: 'Inter', sans-serif; font-size: 36px; font-weight: 800; letter-spacing: -0.025em; background: linear-gradient(135deg, #60A5FA 0%, #A78BFA 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0; display: inline-block;">Viizor Cloud</h1>
+            <span style="font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 400; color: #64748B; margin-left: 16px;">Powered by simplicity</span>
+        </div>
+        <div style="display: flex; gap: 12px;">
+            <button class="btn btn-primary" onclick="showTrialModal()">☁️ Subir Nube</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Left Panel - Tools -->
+        <div class="left-panel">
+            <div class="panel-section">
+                <!-- Analyze and Vectorize Card -->
+                <div class="tool-card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="header-content">
+                            <div class="header-icon"><i data-lucide="activity"></i></div>
+                            <div>
+                                <h4 class="card-title" style="font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, #60A5FA 0%, #A78BFA 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0;">Analizar y Vectorizar</h4>
+                            </div>
+                        </div>
+                        <div class="expand-icon expanded">▼</div>
+                    </div>
+                    <div class="card-content expanded">
+                        <div class="tool-item" data-tool="distance" onclick="activateTool('distance')">
+                            <i data-lucide="ruler" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i><span class="tool-name">Distancia</span>
+                            <span class="tool-shortcut">Ctrl+D</span>
+                        </div>
+                        <div class="tool-item" data-tool="area" onclick="activateTool('area')">
+                            <i data-lucide="square" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i><span class="tool-name">Área y Perímetro</span>
+                            <span class="tool-shortcut">Ctrl+U</span>
+                        </div>
+                        <div class="tool-item" data-tool="height" onclick="activateTool('height')">
+                            <i data-lucide="trending-up" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i><span class="tool-name">Altura</span>
+                            <span class="tool-shortcut">Ctrl+H</span>
+                        </div>
+                        <div class="tool-item" data-tool="angle" onclick="activateTool('angle')">
+                            <i data-lucide="triangle" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i><span class="tool-name">Ángulo</span>
+                            <span class="tool-shortcut">Ctrl+A</span>
+                        </div>
+                        <div class="tool-item" data-tool="profile" onclick="activateTool('profile')">
+                            <i data-lucide="activity" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i><span class="tool-name">Perfil</span>
+                            <span class="tool-shortcut">Ctrl+P</span>
+                        </div>
+                        <div class="tool-item" data-tool="point" onclick="activateTool('point')">
+                            <i data-lucide="map-pin" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i><span class="tool-name">Punto</span>
+                            <span class="tool-shortcut">Ctrl+.</span>
+                        </div>
+                        <div class="tool-item" data-tool="volume" onclick="activateTool('volume')">
+                            <i data-lucide="box" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i><span class="tool-name">Volumen</span>
+                            <span class="tool-shortcut">Ctrl+V</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colaborar Card -->
+                <div class="tool-card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="header-content">
+                            <div class="header-icon"><i data-lucide="users"></i></div>
+                            <div>
+                                <h4 class="card-title" style="font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, #60A5FA 0%, #A78BFA 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0;">Colaborar</h4>
+                            </div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="tool-item" onclick="shareView()">
+                            <i data-lucide="share-2" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i><span class="tool-name">Compartir Vista</span>
+                            <span class="tool-shortcut">Ctrl+S</span>
+                        </div>
+                        <div class="tool-item" onclick="addComment()">
+                            <i data-lucide="message-circle" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i><span class="tool-name">Añadir Comentarios</span>
+                            <span class="tool-shortcut">Ctrl+/</span>
+                        </div>
+                        <div class="tool-item" onclick="startMeeting()">
+                            <i data-lucide="video" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i><span class="tool-name">Reunión en Vivo</span>
+                            <span class="tool-shortcut">Ctrl+M</span>
+                        </div>
+                        <div class="tool-item" onclick="exportTeam()">
+                            <i data-lucide="send" style="width: 18px; height: 18px; margin-right: 8px; color: white;"></i><span class="tool-name">Enviar al Equipo</span>
+                            <span class="tool-shortcut">Ctrl+E</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Salida Card -->
+                <div class="tool-card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="header-content">
+                            <div class="header-icon"><i data-lucide="download"></i></div>
+                            <div>
+                                <h4 class="card-title" style="font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, #60A5FA 0%, #A78BFA 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0;">Salida</h4>
+                            </div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="card-content">
+                        <div id="measurementsList">
+                            <p style="color: #9ca3af; font-size: 15px; text-align: center; padding: 20px;">
+                                No hay mediciones.<br>
+                                Usa las herramientas para empezar.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Panel - 3D Viewer -->
+        <div class="viewer-area">
+            <div class="viewer-overlay">
+                <span class="status-dot"></span>
+                <span id="viewerStatus">Verificando demo...</span>
+            </div>
+
+            <div class="upload-zone" id="uploadArea">
+                <h2>Viizor - Cloud</h2>
+                <p>Cargando nube demo...</p>
+            </div>
+
+            <div id="potree_render_area" class="hidden"></div>
+            <div id="potree_sidebar_container"></div>
+        </div>
+    </div>
+
+    <input type="file" id="fileUpload" accept=".las,.laz" style="display: none;" onchange="handleFileUpload(event)">
+
+    <!-- Trial Modal -->
+    <div id="trialModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; align-items: center; justify-content: center;">
+        <div style="background: #1e293b; padding: 30px; border-radius: 12px; max-width: 500px; margin: 20px; border: 1px solid #374151;">
+            <h3 style="color: #60A5FA; margin: 0 0 20px 0; font-size: 24px;">🚀 Viizor Trial</h3>
+            <p style="color: #e5e7eb; margin-bottom: 20px; line-height: 1.6;">La plataforma se encuentra en <strong>modo Trial</strong> con las siguientes limitaciones:</p>
+            <ul style="color: #cbd5e1; margin-bottom: 25px; padding-left: 20px;">
+                <li style="margin-bottom: 8px;">📁 <strong>Máximo 250MB</strong> por archivo</li>
+                <li style="margin-bottom: 8px;">🔧 Solo formato <strong>.laz</strong></li>
+                <li style="margin-bottom: 8px;">🗑️ Las nubes son <strong>eliminadas automáticamente</strong></li>
+                <li style="margin-bottom: 8px;">⏱️ Procesamiento temporal para evaluación</li>
+            </ul>
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button onclick="closeTrialModal()" style="background: #374151; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer;">Cancelar</button>
+                <button onclick="acceptTrial()" style="background: #3b82f6; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer;">Entendido, continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile 2D Panel -->
+    <div id="profilePanel" class="profile-panel">
+        <div class="profile-header" id="profileHeader">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 24px; height: 24px; background: rgba(255,255,255,0.2); border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+                    📈
+                </div>
+                <div>
+                    <div style="font-weight: 600; font-size: 14px;">Perfil 2D</div>
+                    <div style="font-size: 11px; opacity: 0.8;" id="profileName">Profile_1</div>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button onclick="exportProfile()" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 6px 12px; border-radius: 4px; font-size: 11px; cursor: pointer;">📊 Export</button>
+                <button onclick="closeProfilePanel()" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 6px 8px; border-radius: 4px; font-size: 12px; cursor: pointer;">✕</button>
+            </div>
+        </div>
+        <div class="profile-content">
+            <div class="profile-controls">
+                <div class="width-control">
+                    <label>Ancho del Perfil</label>
+                    <input type="range" id="profileWidthSlider" class="width-slider" min="0.1" max="50" step="0.1" value="5">
+                    <div class="width-value" id="profileWidthValue">5.0 m</div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label>Controles de Vista</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+                        <button onclick="rotateProfileCW()" style="padding: 8px; border: 1px solid #d1d5db; background: #2a2a2a; border-radius: 4px; font-size: 11px; cursor: pointer;">↻ CW</button>
+                        <button onclick="rotateProfileCCW()" style="padding: 8px; border: 1px solid #d1d5db; background: #2a2a2a; border-radius: 4px; font-size: 11px; cursor: pointer;">↺ CCW</button>
+                        <button onclick="moveProfileForward()" style="padding: 8px; border: 1px solid #d1d5db; background: #2a2a2a; border-radius: 4px; font-size: 11px; cursor: pointer;">↑ Forward</button>
+                        <button onclick="moveProfileBackward()" style="padding: 8px; border: 1px solid #d1d5db; background: #2a2a2a; border-radius: 4px; font-size: 11px; cursor: pointer;">↓ Backward</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label>Información</label>
+                    <div style="font-size: 11px; color: #64748b; margin-top: 8px;">
+                        <div id="profilePointCount">Puntos: 0</div>
+                        <div id="profileLength">Longitud: 0 m</div>
+                    </div>
+                </div>
+            </div>
+            <div class="profile-viewer" id="profileViewer">
+                <!-- Aquí se insertará el ProfileWindow de Potree -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Potree Scripts -->
+    <script src="/potree/libs/jquery/jquery-3.1.1.min.js"></script>
+    <script src="/potree/libs/spectrum/spectrum.js"></script>
+    <script src="/potree/libs/jquery-ui/jquery-ui.min.js"></script>
+    <script src="/potree/libs/other/BinaryHeap.js"></script>
+    <script src="/potree/libs/tween/tween.min.js"></script>
+    <script src="/potree/libs/d3/d3.js"></script>
+    <script src="/potree/libs/proj4/proj4.js"></script>
+    <script src="/potree/libs/openlayers3/ol.js"></script>
+    <script src="/potree/libs/i18next/i18next.js"></script>
+    <script src="/potree/libs/jstree/jstree.js"></script>
+    <script src="/potree/build/potree/potree.js"></script>
+    <script src="/potree/libs/plasio/js/laslaz.js"></script>
+
+    <script>
+        let currentCloudId = null;
+        let viewer = null;
+        let currentTool = null;
+        let isViewerLoaded = false;
+        let measurementCount = 0;
+
+        function updateStatus(message) {
+            document.getElementById('viewerStatus').textContent = message;
+        }
+
+        function uploadCloud() {
+            document.getElementById('fileUpload').click();
+        }
+
+        function showTrialModal() {
+            document.getElementById("trialModal").style.display = "flex";
+        }
+
+        function closeTrialModal() {
+            document.getElementById("trialModal").style.display = "none";
+        }
+
+        function acceptTrial() {
+            document.getElementById("trialModal").style.display = "none";
+            document.getElementById("fileUpload").click();
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            processFile(file);
+        }
+
+        function processFile(file) {
+            if (!file.name.toLowerCase().endsWith('.las') && !file.name.toLowerCase().endsWith('.laz')) {
+                alert('Error: Solo se permiten archivos .las y .laz');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('pointcloud', file);
+            updateStatus('Subiendo y convirtiendo...');
+
+            fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateStatus('Cargando nube...');
+                    loadConvertedCloud(data.fileId, data.originalName);
+                } else {
+                    updateStatus('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                updateStatus('Error subiendo archivo');
+            });
+        }
+
+        function loadConvertedCloud(fileId, originalName) {
+            currentCloudId = fileId;
+
+            function setupProfileListener() {
+                if (viewer && viewer.scene) {
+                    viewer.scene.addEventListener("profile_added", (event) => {
+                        let profile = event.profile;
+                        if (profile && profile.points.length >= 2) {
+                            setTimeout(() => {
+                                showProfilePanel(profile);
+                            }, 300);
+                        }
+                    });
+                }
+            }
+
+            document.getElementById('uploadArea').classList.add('hidden');
+            document.getElementById('potree_render_area').classList.remove('hidden');
+
+            try {
+                viewer = new Potree.Viewer(document.getElementById("potree_render_area"));
+                viewer.setEDLEnabled(false);
+                viewer.setFOV(60);
+                viewer.setPointBudget(5_000_000);
+                viewer.setBackground("black");
+
+                viewer.loadGUI(() => {
+                    viewer.setLanguage('en');
+
+                    // OCULTAR SIDEBAR COMPLETAMENTE después de que cargue
+                    setTimeout(() => {
+                        $('#potree_sidebar_container').hide();
+                        $('.potree_sidebar_container').hide();
+                        $('.potree-sidebar').hide();
+                        $('div[id*="sidebar"]').hide();
+                        $('div[class*="sidebar"]').hide();
+                        $('.potree_menu_toggle').hide();
+                        $('#potree_menu_toggle').hide();
+                        $('div[class*="menu_toggle"]').hide();
+                        $('.hamburger-menu').hide();
+                        $('.menu-toggle').hide();
+                        $('.panel').hide();
+                        $('.panel-body').hide();
+                        $('.panel-header').hide();
+                    }, 100);
+
+                    viewer.setControls(viewer.earthControls);
+                });
+
+                const cloudPath = `/viewer/${fileId}/metadata.json`;
+
+                Potree.loadPointCloud(cloudPath, originalName, e => {
+                    let scene = viewer.scene;
+                    let pointcloud = e.pointcloud;
+                    let material = pointcloud.material;
+                    material.size = 1;
+                    material.minSize = 3;
+                    material.pointSizeType = Potree.PointSizeType.ATTENUATED;
+                    material.shape = Potree.PointShape.CIRCLE;
+                    scene.addPointCloud(pointcloud);
+                    viewer.fitToScreen();
+
+                    isViewerLoaded = true;
+
+                    // Auto-abrir ventana 2D cuando se complete un perfil
+                    viewer.scene.addEventListener("profile_added", (event) => {
+                        let profile = event.profile;
+
+                        if (!viewer.profileWindow) {
+                            viewer.profileWindow = new Potree.ProfileWindow(viewer);
+                            viewer.profileWindowController = new Potree.ProfileWindowController(viewer);
+                        }
+
+                        viewer.profileWindow.show();
+
+                        setTimeout(() => {
+                            let profileWindow = document.getElementById("profile_window");
+                            if (profileWindow) {
+                                profileWindow.style.position = "fixed";
+                                profileWindow.style.bottom = "0";
+                                profileWindow.style.left = "350px";
+                                profileWindow.style.right = "0";
+                                profileWindow.style.top = "auto";
+                                profileWindow.style.width = "auto";
+                                profileWindow.style.height = "300px";
+                                profileWindow.style.margin = "0";
+                                profileWindow.style.border = "none";
+                                profileWindow.style.borderTop = "2px solid #3B82F6";
+                                profileWindow.style.boxShadow = "0 -4px 20px rgba(0,0,0,0.15)";
+                                profileWindow.style.zIndex = "500";
+                                profileWindow.style.transform = "none";
+                                profileWindow.style.removeProperty("transform");
+
+                                let titlebar = document.getElementById("profile_titlebar");
+                                if (titlebar) {
+                                    titlebar.style.background = "linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%)";
+                                    titlebar.style.color = "white";
+                                    titlebar.style.height = "40px";
+                                    titlebar.style.cursor = "ns-resize";
+                                }
+
+                                let selectionProps = document.getElementById("profileSelectionProperties");
+                                if (selectionProps) {
+                                    selectionProps.style.display = "none !important";
+                                    selectionProps.style.visibility = "hidden";
+                                }
+                            }
+                        }, 100);
+                        viewer.profileWindowController.setProfile(profile);
+                        updateStatus(`📈 Perfil completado - Ventana 2D abierta`);
+                    });
+
+                    setupProfileListener();
+                    updateStatus(`✅ ${originalName} cargada • Herramientas listas`);
+                });
+
+            } catch (error) {
+                updateStatus('Error inicializando visor');
+                console.error(error);
+            }
+        }
+
+        // Tool management
+        function toggleCard(cardHeader) {
+            const card = cardHeader.parentElement;
+            const content = card.querySelector('.card-content');
+            const icon = cardHeader.querySelector('.expand-icon');
+
+            content.classList.toggle('expanded');
+            icon.classList.toggle('expanded');
+        }
+
+        function activateTool(toolName) {
+            if (!viewer || !isViewerLoaded) {
+                updateStatus('⚠️ Espera a que se cargue la nube');
+                return;
+            }
+
+            // Deactivate current tool
+            document.querySelectorAll('.tool-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Activate new tool
+            document.querySelector(`[data-tool="${toolName}"]`).classList.add('active');
+            currentTool = toolName;
+
+            // Activate REAL Potree tool
+            activatePotreeTool(toolName);
+        }
+
+        function activatePotreeTool(toolName) {
+            if (!viewer || !isViewerLoaded) return;
+
+            try {
+                let measurement;
+
+                switch(toolName) {
+                    case 'distance':
+                        if (viewer.measuringTool) {
+                            measurement = viewer.measuringTool.startInsertion({
+                                showDistances: true,
+                                showArea: false,
+                                closed: false,
+                                name: `Distancia ${++measurementCount}`
+                            });
+                            updateStatus('📏 Herramienta Distancia activada - Haz clic en dos puntos');
+                        }
+                        break;
+
+                    case 'area':
+                        if (viewer.measuringTool) {
+                            measurement = viewer.measuringTool.startInsertion({
+                                showDistances: false,
+                                showArea: true,
+                                closed: true,
+                                name: `Área ${++measurementCount}`
+                            });
+                            updateStatus('📐 Herramienta Área activada - Haz clic para crear polígono');
+                        }
+                        break;
+
+                    case 'height':
+                        if (viewer.measuringTool) {
+                            measurement = viewer.measuringTool.startInsertion({
+                                showDistances: false,
+                                showHeight: true,
+                                closed: false,
+                                name: `Altura ${++measurementCount}`
+                            });
+                            updateStatus('📊 Herramienta Altura activada - Haz clic en dos puntos');
+                        }
+                        break;
+
+                    case 'angle':
+                        if (viewer.measuringTool) {
+                            measurement = viewer.measuringTool.startInsertion({
+                                showDistances: false,
+                                showAngles: true,
+                                closed: false,
+                                name: `Ángulo ${++measurementCount}`
+                            });
+                            updateStatus('📐 Herramienta Ángulo activada - Haz clic en tres puntos');
+                        }
+                        break;
+
+                    case 'point':
+                        if (viewer.measuringTool) {
+                            measurement = viewer.measuringTool.startInsertion({
+                                showDistances: false,
+                                showAngles: false,
+                                showCoordinates: true,
+                                showArea: false,
+                                closed: true,
+                                maxMarkers: 1,
+                                name: `Punto ${++measurementCount}`
+                            });
+                            updateStatus('📍 Herramienta Punto activada - Haz clic para marcar');
+                        }
+                        break;
+
+                    case 'profile':
+                        if (viewer.profileTool) {
+                            let profile = viewer.profileTool.startInsertion();
+                            updateStatus("📈 Herramienta Perfil activada - Haz clic para crear puntos, clic derecho para finalizar");
+
+                            let domElement = viewer.renderer.domElement;
+                            let rightClickInterceptor = (e) => {
+                                if (e.button === 2) {
+                                    e.preventDefault();
+                                    if (profile.points.length >= 2) {
+                                        setTimeout(() => {
+                                            let profileInScene = viewer.scene.profiles.find(p => p === profile);
+                                            if (profileInScene) {
+                                                showProfilePanel(profile);
+                                            }
+                                        }, 200);
+                                    }
+                                    domElement.removeEventListener("mouseup", rightClickInterceptor);
+                                }
+                            };
+                            domElement.addEventListener("mouseup", rightClickInterceptor);
+                        }
+                        break;
+
+                    case 'volume':
+                        if (viewer.volumeTool) {
+                            viewer.volumeTool.startInsertion();
+                            updateStatus('📦 Herramienta Volumen activada - Dibuja una caja');
+                        }
+                        break;
+
+                    default:
+                        updateStatus(`🔧 ${toolName} activada`);
+                }
+
+                if (measurement) {
+                    setTimeout(updateMeasurementsList, 500);
+                }
+
+            } catch (error) {
+                console.log('Tool activation error:', error);
+                updateStatus(`🔧 ${toolName} activada (modo básico)`);
+            }
+        }
+
+        function updateMeasurementsList() {
+            if (!viewer || !viewer.scene) return;
+
+            const measurementsList = document.getElementById('measurementsList');
+            const measurements = viewer.scene.measurements;
+
+            if (measurements.length === 0) {
+                measurementsList.innerHTML = `
+                    <p style="color: #9ca3af; font-size: 15px; text-align: center; padding: 20px;">
+                        No hay mediciones.<br>
+                        Usa las herramientas para empezar.
+                    </p>
+                `;
+                return;
+            }
+
+            measurementsList.innerHTML = measurements.map((measurement, index) => {
+                let value = '';
+                if (measurement.getArea && measurement.getArea() > 0) {
+                    const area = measurement.getArea().toFixed(2);
+                    const perimeter = measurement.getTotalDistance ? measurement.getTotalDistance().toFixed(2) : "N/A";
+                    value = `Área: ${area} m² | Perímetro: ${perimeter} m`;
+                } else if (measurement.getTotalDistance && measurement.getTotalDistance() > 0) {
+                    value = `Distancia: ${measurement.getTotalDistance().toFixed(2)} m`;
+                }
+
+                return `
+                    <div class="measurement-item">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span>${measurement.name || `Medición ${index + 1}`}</span>
+                            <button onclick="removeMeasurement(${index})" style="background: #ef4444; color: white; border: none; border-radius: 4px; padding: 2px 6px; font-size: 10px; cursor: pointer;">✕</button>
+                        </div>
+                        ${value ? `<div class="measurement-value">${value}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            // Cleanup al cerrar navegador
+            window.addEventListener("beforeunload", () => {
+                if (currentCloudId) {
+                    fetch(`/api/cleanup/${currentCloudId}`, {method: "DELETE"});
+                }
+            });
+        }
+
+        function removeMeasurement(index) {
+            if (viewer && viewer.scene && viewer.scene.measurements[index]) {
+                viewer.scene.removeMeasurement(viewer.scene.measurements[index]);
+                updateMeasurementsList();
+            }
+        }
+
+        function clearAllMeasurements() {
+            if (!viewer || !viewer.scene) return;
+
+            if (confirm('¿Eliminar todas las mediciones?')) {
+                viewer.scene.removeAllMeasurements();
+                updateMeasurementsList();
+                updateStatus('🗑️ Mediciones eliminadas');
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && isViewerLoaded) {
+                switch(e.key) {
+                    case 'd': e.preventDefault(); activateTool('distance'); break;
+                    case 'u': e.preventDefault(); activateTool('area'); break;
+                    case 'h': e.preventDefault(); activateTool('height'); break;
+                    case 'a': e.preventDefault(); activateTool('angle'); break;
+                    case 'p': e.preventDefault(); activateTool('profile'); break;
+                    case '.': e.preventDefault(); activateTool('point'); break;
+                    case 'v': e.preventDefault(); activateTool('volume'); break;
+                }
+            }
+        });
+
+        // Funciones Colaborar
+        function shareView() { alert("🔗 Generando enlace para compartir..."); }
+        function addComment() { alert("💬 Añadiendo comentario..."); }
+        function startMeeting() { alert("📹 Iniciando reunión..."); }
+        function exportTeam() { alert("📤 Enviando al equipo..."); }
+
+        // Funciones Salida
+        function exportCSV() { alert("📊 Exportando CSV..."); }
+        function exportDXF() { alert("📐 Exportando DXF..."); }
+        function exportPDF() { alert("📄 Generando PDF..."); }
+        function exportAll() { alert("📦 Creando paquete completo..."); }
+
+        function exportAnalysis() {
+            if (!viewer || !viewer.scene || viewer.scene.measurements.length === 0) {
+                alert('No hay mediciones para exportar');
+                return;
+            }
+
+            const data = {
+                timestamp: new Date().toISOString(),
+                measurements: viewer.scene.measurements.map(m => ({
+                    name: m.name,
+                    type: m.showArea ? 'area' : m.showHeight ? 'height' : 'distance',
+                    distance: m.getTotalDistance ? m.getTotalDistance() : null,
+                    area: m.getArea ? m.getArea() : null,
+                    points: m.points ? m.points.map(p => ({x: p.x, y: p.y, z: p.z})) : []
+                }))
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `viizor-analysis-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Profile Panel Functions
+        let currentProfile = null;
+        let profilePanelVisible = false;
+
+        function showProfilePanel(profile) {
+            currentProfile = profile;
+            profilePanelVisible = true;
+            document.getElementById("profilePanel").style.display = "flex";
+            document.getElementById("profileName").textContent = profile.name;
+
+            const widthSlider = document.getElementById("profileWidthSlider");
+            const widthValue = document.getElementById("profileWidthValue");
+            widthSlider.value = profile.getWidth();
+            widthValue.textContent = `${profile.getWidth().toFixed(1)} m`;
+
+            initializeProfileWindow();
+            updateStatus(`📈 Perfil ${profile.name} abierto en panel 2D`);
+        }
+
+        function closeProfilePanel() {
+            document.getElementById("profilePanel").style.display = "none";
+            profilePanelVisible = false;
+            currentProfile = null;
+
+            if (viewer.profileWindow) {
+                viewer.profileWindow.hide();
+            }
+        }
+
+        function initializeProfileWindow() {
+            if (!viewer.profileWindow) {
+                viewer.profileWindow = new Potree.ProfileWindow(viewer);
+                viewer.profileWindowController = new Potree.ProfileWindowController(viewer);
+            }
+
+            const profileViewer = document.getElementById("profileViewer");
+            const potreeProfileElement = viewer.profileWindow.elRoot[0];
+
+            if (potreeProfileElement && potreeProfileElement.parentNode !== profileViewer) {
+                profileViewer.appendChild(potreeProfileElement);
+                potreeProfileElement.style.width = "100%";
+                potreeProfileElement.style.height = "100%";
+                potreeProfileElement.style.position = "absolute";
+            }
+
+            viewer.profileWindow.show();
+
+            setTimeout(() => {
+                let profileWindow = document.getElementById("profile_window");
+                if (profileWindow) {
+                    profileWindow.style.position = "fixed";
+                    profileWindow.style.bottom = "0";
+                    profileWindow.style.left = "350px";
+                    profileWindow.style.right = "0";
+                    profileWindow.style.top = "auto";
+                    profileWindow.style.width = "auto";
+                    profileWindow.style.height = "300px";
+                    profileWindow.style.margin = "0";
+                    profileWindow.style.border = "none";
+                    profileWindow.style.borderTop = "2px solid #3B82F6";
+                    profileWindow.style.boxShadow = "0 -4px 20px rgba(0,0,0,0.15)";
+                    profileWindow.style.zIndex = "500";
+                    profileWindow.style.transform = "none";
+                    profileWindow.style.removeProperty("transform");
+
+                    let titlebar = document.getElementById("profile_titlebar");
+                    if (titlebar) {
+                        titlebar.style.background = "linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%)";
+                        titlebar.style.color = "white";
+                        titlebar.style.height = "40px";
+                        titlebar.style.cursor = "ns-resize";
+                    }
+
+                    let selectionProps = document.getElementById("profileSelectionProperties");
+                    if (selectionProps) {
+                        selectionProps.style.display = "none !important";
+                        selectionProps.style.visibility = "hidden";
+                    }
+                }
+            }, 100);
+
+            if (currentProfile) {
+                viewer.profileWindowController.setProfile(currentProfile);
+            }
+        }
+
+        function updateProfileWidth(value) {
+            if (currentProfile) {
+                currentProfile.setWidth(parseFloat(value));
+                document.getElementById("profileWidthValue").textContent = `${parseFloat(value).toFixed(1)} m`;
+            }
+        }
+
+        function rotateProfileCW() {
+            if (currentProfile && viewer.profileWindowController) {
+                $("#potree_profile_rotate_cw").click();
+            }
+        }
+
+        function rotateProfileCCW() {
+            if (currentProfile && viewer.profileWindowController) {
+                $("#potree_profile_rotate_ccw").click();
+            }
+        }
+
+        function moveProfileForward() {
+            if (currentProfile && viewer.profileWindowController) {
+                $("#potree_profile_move_forward").click();
+            }
+        }
+
+        function moveProfileBackward() {
+            if (currentProfile && viewer.profileWindowController) {
+                $("#potree_profile_move_backward").click();
+            }
+        }
+
+        function exportProfile() {
+            if (currentProfile) {
+                alert("🔄 Export de perfil en desarrollo");
+            }
+        }
+
+        // Auto-load demo
+        async function loadDemoIfExists() {
+            try {
+                updateStatus('Verificando demo...');
+                const response = await fetch('/api/demo-info');
+                const demoInfo = await response.json();
+
+                if (demoInfo.hasDemo) {
+                    updateStatus('Cargando demo...');
+                    loadConvertedCloud(demoInfo.fileId, demoInfo.originalName);
+                } else {
+                    updateStatus('Listo para cargar nube');
+                    document.getElementById('uploadArea').innerHTML = `
+                        <h2>Viizor - Cloud</h2>
+                        <p>Arrastra un archivo .las/.laz aquí o haz clic para seleccionar</p>
+                        <button class="demo-button" onclick="uploadCloud()">📤 Subir Nube</button>
+                    `;
+                }
+            } catch (error) {
+                updateStatus('Listo para cargar nube');
+                console.log('No demo available');
+            }
+        }
+
+        // Update measurements list periodically
+        setInterval(() => {
+            if (isViewerLoaded) {
+                updateMeasurementsList();
+            }
+        }, 2000);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Profile panel width slider
+            document.getElementById("profileWidthSlider").addEventListener("input", function(e) {
+                updateProfileWidth(e.target.value);
+            });
+
+            // Profile panel resizing
+            let isResizing = false;
+            document.getElementById("profileHeader").addEventListener("mousedown", function(e) {
+                isResizing = true;
+                document.addEventListener("mousemove", resizeProfilePanel);
+                document.addEventListener("mouseup", stopResizing);
+            });
+
+            function resizeProfilePanel(e) {
+                if (!isResizing) return;
+                const panel = document.getElementById("profilePanel");
+                const newHeight = window.innerHeight - e.clientY;
+                if (newHeight >= 200 && newHeight <= window.innerHeight - 100) {
+                    panel.style.height = newHeight + "px";
+                }
+            }
+
+            function stopResizing() {
+                isResizing = false;
+                document.removeEventListener("mousemove", resizeProfilePanel);
+                document.removeEventListener("mouseup", stopResizing);
+            }
+
+            lucide.createIcons();
+            loadDemoIfExists();
+        });
+    </script>
+</body>
+</html>
